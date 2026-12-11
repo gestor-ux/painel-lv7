@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_blank">
+<meta name="robots" content="noindex,nofollow">
+<title>Robô de laudos</title>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600;700&display=swap">
+<style>
+  /* mesmo desenho do gerador (app.css) */
+  :root { color-scheme:light; --brand:#1a3a2a; --brand-light:#2d6048; --brand-soft:#eaf0ec; --soft:#eaf0ec; --accent:#c8a96e;
+          --bg:#f7f5f0; --surface:#ffffff; --surface-2:#f2f0eb; --border:#e0dbd0; --border-strong:#cfc8b8; --text:#1c1c1c;
+          --muted:#7a7570; --ok:#2f7d55; --warn:#99762e; --danger:#b3453f; --radius:10px;
+          --shadow:0 1px 2px rgba(26,58,42,.06), 0 8px 24px -18px rgba(26,58,42,.35); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; font-size:14px; line-height:1.5; }
+  button, input, select, textarea { font-family:inherit; font-size:inherit; color:inherit; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  header { display:flex; align-items:center; gap:28px; background:var(--brand); color:#fff; padding:0 20px; height:58px; position:sticky; top:0; z-index:30; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand-mark { width:30px; height:30px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .brand-name { font-family:'DM Serif Display',Georgia,serif; font-size:16px; line-height:1.1; }
+  .brand-sub { font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:rgba(255,255,255,.45); }
+  nav { display:flex; gap:4px; margin-left:auto; }
+  nav button { background:none; border:none; cursor:pointer; color:rgba(255,255,255,.6); font-size:13px; font-weight:500; padding:8px 16px; border-radius:7px; transition:background .15s,color .15s; }
+  nav button:hover { color:#fff; background:rgba(255,255,255,.07); }
+  nav button.ativo { color:var(--brand); background:var(--accent); font-weight:600; }
+  main { max-width:none; margin:0; padding:28px 32px 72px; }
+  .page-title { font-family:'DM Serif Display',Georgia,serif; font-size:27px; line-height:1.15; }
+  .page-sub { color:var(--muted); font-size:13px; margin:4px 0 18px; max-width:70ch; }
+  .estado { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:16px; }
+  .chip { display:inline-flex; font-size:11.5px; background:var(--brand-soft); border-radius:6px; padding:4px 10px; color:var(--muted); }
+  .chip.ok { color:var(--brand); } .chip.mal { background:rgba(179,69,63,.08); color:var(--danger); } .chip.av { background:#f6efe2; color:var(--warn); }
+  .barra { display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px; margin-bottom:20px; }
+  .barra .grupo { display:flex; gap:4px; }
+  button.b, a.b { border:1px solid var(--border-strong); border-radius:8px; cursor:pointer; font-size:12px; font-weight:500; padding:6px 12px;
+    background:transparent; color:var(--brand); text-decoration:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; transition:background .15s; }
+  button.b:hover, a.b:hover { background:var(--brand-soft); }
+  button.b.on, button.b.pri { background:var(--brand); color:#fff; border-color:transparent; }
+  button.b.pri:hover { background:var(--brand-light); }
+  button.b.ouro { background:var(--accent); border-color:transparent; color:#1a1a1a; }
+  button.b.ouro:hover { background:#d4b87a; }
+  button.b:disabled { opacity:.5; cursor:default; }
+  input[type=text], input[type=date], input[type=email], input[type=password], textarea, select {
+    background:var(--bg); border:1px solid var(--border); border-radius:7px; padding:8px 10px; font-size:13px; outline:none; }
+  input:focus, textarea:focus { border-color:var(--brand-light); background:var(--surface); }
+  .resumo { font-size:12px; color:var(--muted); margin:0 0 4px; }
+  .dia { display:flex; justify-content:space-between; font-size:11px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--brand);
+    padding-bottom:7px; margin:26px 0 10px; border-bottom:1px solid var(--border); }
+  table { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+  th, td { text-align:left; padding:11px 14px; font-size:13px; border-bottom:1px solid var(--border); vertical-align:top; }
+  tr:last-child td { border-bottom:none; }
+  th { font-size:10.5px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:var(--surface-2); }
+  th:nth-child(1){width:92px} th:nth-child(2){width:96px} th:nth-child(4){width:24%} th:nth-child(5){width:130px} th:nth-child(6){width:205px}
+  @media (max-width:1000px){ .col-email{display:none} th:nth-child(6){width:180px} }
+  td { overflow-wrap:anywhere; }
+  .so-estreito { display:none; } @media (max-width:1000px){ .so-estreito{display:block} }
+  td.num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  td.num b { color:var(--brand); background:var(--brand-soft); border-radius:5px; padding:3px 8px; font-size:12px; }
+  .sit { display:inline-block; border-radius:5px; padding:2px 8px; font-size:11px; font-weight:600; white-space:normal; line-height:1.35; }
+  .s-ENVIADO { background:var(--brand-soft); color:var(--ok); } .s-TESTE { background:#eef1f6; color:#4a6a9a; }
+  .s-AGUARDANDO, .s-SEM { background:#f6efe2; color:var(--warn); } .s-ERRO { background:rgba(179,69,63,.08); color:var(--danger); }
+  .s-IGNORADO, .s-ANTERIOR { background:var(--surface-2); color:var(--muted); }
+  .acoes { display:flex; gap:5px; flex-wrap:wrap; }
+  .falta { font-size:11.5px; color:var(--warn); margin-top:3px; }
+  .obs { font-size:11px; color:var(--muted); margin-top:2px; }
+  .vazio { text-align:center; padding:48px 16px; color:var(--muted); font-size:13px; background:var(--surface); border:1px dashed var(--border-strong); border-radius:var(--radius); }
+  section.painel { display:none; } section.painel.ativo { display:block; }
+  .cartao { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; margin-bottom:16px; box-shadow:var(--shadow); }
+  .cartao h2 { font-family:'DM Serif Display',Georgia,serif; font-weight:400; font-size:20px; margin:0 0 6px; color:var(--text); }
+  .cartao p.n { color:var(--muted); font-size:12.5px; margin:0 0 12px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+  .f { display:flex; flex-direction:column; gap:4px; } .f label { font-size:11px; font-weight:500; color:var(--muted); }
+  .f.larga { grid-column:1/-1; }
+  .linha { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:14px; }
+  textarea { width:100%; min-height:130px; font-family:ui-monospace,'Courier New',monospace; font-size:11.5px; resize:vertical; }
+  .msg { margin-top:10px; font-size:13px; white-space:pre-wrap; }
+  .msg.ok { color:var(--ok); } .msg.erro { color:var(--danger); }
+  code { background:var(--brand-soft); padding:1px 5px; border-radius:4px; font-size:12px; word-break:break-all; }
+  #toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:var(--brand); color:#fff; padding:11px 20px; border-radius:999px; font-size:13px; z-index:80; box-shadow:0 10px 30px -12px rgba(0,0,0,.5); display:none; max-width:90%; }
+  @media (max-width:760px) { header { gap:12px; } nav button { padding:8px 10px; } }
+  #login { position:fixed; inset:0; z-index:100; background:var(--bg); display:none; align-items:center; justify-content:center; }
+  #login-form { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:28px 28px 22px; width:min(340px,92vw); display:flex; flex-direction:column; gap:10px; box-shadow:0 18px 40px -24px rgba(0,0,0,.35); }
+  .login-marca { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+  .login-sub { color:var(--muted); font-size:12px; }
+  #login-form label { font-size:12px; color:var(--muted); }
+  #login-senha { font-size:18px; letter-spacing:4px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); }
+  #login-form .login-lembrar { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text); }
+  #login-btn { background:var(--brand); color:#fff; border:0; border-radius:8px; padding:11px; font-size:14px; font-weight:600; cursor:pointer; }
+  #login-btn:disabled { opacity:.6; }
+  #login-msg { min-height:18px; font-size:13px; color:#a33; }
+  #sair { background:none; border:0; color:rgba(255,255,255,.7); font-size:12px; cursor:pointer; margin-left:8px; }
+</style>
+</head>
+<body>
+<div id="login">
+  <form id="login-form" autocomplete="off">
+    <div class="login-marca"><span class="brand-mark">🌿</span><div><div class="brand-name">Robô de laudos</div><div class="login-sub">Acesso restrito</div></div></div>
+    <label for="login-senha">Senha</label>
+    <input id="login-senha" type="password" inputmode="numeric" autocomplete="current-password">
+    <label class="login-lembrar"><input type="checkbox" id="login-lembrar" checked> Lembrar neste computador</label>
+    <button id="login-btn" type="submit">Entrar</button>
+    <div id="login-msg"></div>
+  </form>
+</div>
+<header>
+  <div class="brand">
+    <div class="brand-mark">🌿</div>
+    <div><div class="brand-name">Oleumvitta</div><div class="brand-sub">Laudos técnicos</div></div>
+  </div>
+  <nav>
+    <button data-aba="lista" class="ativo">Laudos gerados</button>
+    <button data-aba="cadastro">Cadastro do robô</button>
+    <button data-aba="config">Configurações</button>
+  </nav>
+  <button id="sair" type="button" title="Esquecer a senha neste computador">Sair</button>
+</header>
+
+<main>
+  <h1 class="page-title" id="titulo">Laudos gerados</h1>
+  <p class="page-sub" id="subtitulo">Laudos enviados automaticamente a partir das notas do Bling. Filtre por dia, mês ou ano; veja, reenvie ou aprove os pendentes.</p>
+  <div class="estado" id="estado"><span class="chip">Carregando…</span></div>
+
+  <!-- ═════════ LISTA ═════════ -->
+  <section class="painel ativo" id="p-lista">
+    <div class="barra">
+      <div class="grupo" id="periodos">
+        <button class="b" data-p="dia">Hoje</button>
+        <button class="b on" data-p="mes">Este mês</button>
+        <button class="b" data-p="ano">Este ano</button>
+        <button class="b" data-p="tudo">Tudo</button>
+      </div>
+      <span style="font-size:12px;color:var(--muted)">de</span><input type="date" id="de">
+      <span style="font-size:12px;color:var(--muted)">até</span><input type="date" id="ate">
+      <button class="b" id="aplicar">Filtrar</button>
+      <input type="text" id="busca" placeholder="Buscar NF, cliente ou nº do laudo…" style="flex:1;min-width:180px">
+      <label style="font-size:12.5px;display:flex;gap:5px;align-items:center"><input type="checkbox" id="soPend"> só pendentes</label>
+      <button class="b ouro" id="verificar">Verificar o Bling agora</button>
+    </div>
+    <p class="resumo" id="resumo"></p>
+    <div id="lista"></div>
+  </section>
+
+  <!-- ═════════ CADASTRO ═════════ -->
+  <section class="painel" id="p-cadastro">
+    <div class="cartao">
+      <h2>Cadastro de produtos do robô</h2>
+      <p class="n" id="cad-info"></p>
+      <p class="n">O robô usa o mesmo cadastro do gerador. Sempre que mudar algo no cadastro do gerador:<br>
+        1) no gerador, abra <b>Cadastro de produtos → Backup / transferir → Copiar</b>;<br>
+        2) cole aqui embaixo e clique em <b>Salvar cadastro no robô</b>.</p>
+      <textarea id="cad-txt" placeholder="Cole aqui o texto copiado do gerador ([ { &quot;id&quot;: … } ])"></textarea>
+      <div class="linha"><button class="b pri" id="cad-salvar">Salvar cadastro no robô</button></div>
+      <div class="msg" id="cad-msg"></div>
+    </div>
+    <div class="cartao">
+      <h2>Testar uma nota (não envia nada)</h2>
+      <p class="n">Busca a NF no Bling e mostra quais laudos sairiam e o que falta.</p>
+      <div class="linha" style="margin-top:0"><input type="text" id="sim-nf" placeholder="Nº da NF, ex.: 060833"><button class="b" id="sim-btn">Testar</button></div>
+      <div class="msg" id="sim-msg"></div>
+    </div>
+  </section>
+
+  <!-- ═════════ CONFIGURAÇÕES ═════════ -->
+  <section class="painel" id="p-config">
+    <div class="cartao">
+      <h2>Robô</h2>
+      <p class="n">Com o <b>modo teste</b> ligado, todo e-mail vai só para o e-mail de avisos (com “[TESTE]” no assunto), nunca para o cliente.</p>
+      <div class="grade">
+        <div class="f"><label><input type="checkbox" id="c-ativo"> Robô ligado (verifica o Bling a cada 10 min)</label></div>
+        <div class="f"><label><input type="checkbox" id="c-modoTeste"> Modo teste</label></div>
+        <div class="f"><label for="c-inicio">Gerar laudo só de notas emitidas a partir de</label><input type="date" id="c-inicio"></div>
+        <div class="f"><label for="c-responsavel">Responsável pelo laudo (assinatura)</label><input type="text" id="c-responsavel"></div>
+        <div class="f"><label for="c-emailAvisos">E-mail de avisos (pendências e testes)</label><input type="email" id="c-emailAvisos"></div>
+        <div class="f"><label for="c-situacoes">Situações da NF no Bling que geram laudo</label><input type="text" id="c-situacoes" placeholder="5,6"></div>
+        <div class="f larga"><label for="c-assunto">Assunto do e-mail ({cliente} {nf} {data})</label><input type="text" id="c-assunto"></div>
+        <div class="f larga"><label for="c-corpo">Texto do e-mail</label><textarea id="c-corpo" style="min-height:150px;font-family:inherit;font-size:13px"></textarea></div>
+      </div>
+      <div class="linha"><button class="b pri" id="salvar">Salvar configurações</button></div>
+      <div class="msg" id="cfg-msg"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Bling</h2>
+      <p class="n">No Bling: <b>Central de Extensões → Área do Integrador → Criar aplicativo</b>. No campo <b>Link de redirecionamento</b> use:<br><code id="redirect"></code><br>
+        Escopos: <b>Notas Fiscais Eletrônicas</b> e <b>Contatos</b> (leitura). Depois copie o Client ID e o Client Secret para cá.</p>
+      <div class="grade">
+        <div class="f"><label for="c-clientId">Client ID</label><input type="text" id="c-clientId" autocomplete="off"></div>
+        <div class="f"><label for="c-clientSecret">Client Secret</label><input type="password" id="c-clientSecret" autocomplete="off"></div>
+      </div>
+      <div class="linha">
+        <button class="b pri" id="salvar2">Salvar</button>
+        <button class="b ouro" id="conectar">Conectar ao Bling</button>
+        <button class="b" id="diag">Ver as últimas notas do Bling</button>
+      </div>
+      <div class="msg" id="bling-msg"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Laudos que já estavam no Drive</h2>
+      <p class="n">Coloca na lista os PDFs “NF … - Laudo técnico - ….pdf” de outra pasta (a pasta precisa estar compartilhada com esta conta).</p>
+      <div class="linha" style="margin-top:0"><input type="text" id="antiga" placeholder="Link da pasta do Drive" style="flex:1;min-width:260px"><button class="b" id="importar">Importar</button></div>
+      <div class="msg" id="imp-msg"></div>
+    </div>
+
+    <div class="cartao">
+      <h2>Arquivos do robô</h2>
+      <p class="n" id="arquivos"></p>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+/* Página do robô fora do Google (11/12/2026): abre com qualquer quantidade de contas Google. */
+/* 11/12/2026: página publicada no GitHub — não guarda a chave do robô. Pede uma senha, que o próprio robô confere
+   (5 erros bloqueiam por 1 hora). A senha pode ficar lembrada neste computador. */
+const LS_SENHA = 'ov-robo-senha';
+function lerSenha() { try { return localStorage.getItem(LS_SENHA) || sessionStorage.getItem(LS_SENHA) || ''; } catch (e) { return ''; } }
+function guardarSenha(v, lembrar) {
+  try { localStorage.removeItem(LS_SENHA); sessionStorage.removeItem(LS_SENHA);
+        (lembrar ? localStorage : sessionStorage).setItem(LS_SENHA, v); } catch (e) {}
+}
+function esquecerSenha() { try { localStorage.removeItem(LS_SENHA); sessionStorage.removeItem(LS_SENHA); } catch (e) {} }
+let SENHA = lerSenha();
+let LINHAS = [], ESTADO = null, PERIODO = 'mes';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 5000); }
+/* 11/12/2026: fala com o robô por POST no endereço /exec — funciona com várias contas Google abertas.
+   Se o POST não chegar (rede), tenta o caminho antigo (google.script.run). */
+const API = "https://script.google.com/macros/s/AKfycbwc18clPA9eDDhqb0xW-8vngRHskCftJBtCMGP0S11h2_YDqGGPwg5EU50uSm5RSEbeEA/exec";
+function chamarAntigo(fn, args) {
+  return Promise.reject(new Error('Não consegui falar com o robô. Confira a internet e recarregue a página.'));
+}
+async function chamar(fn, ...args) {
+  if (!API || !/\/exec$/.test(API)) return chamarAntigo(fn, args);
+  let r;
+  try {
+    r = await fetch(API, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fn, s: SENHA, args: args }) });
+  } catch (e) { return chamarAntigo(fn, args); }
+  const txt = await r.text();
+  let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('O robô respondeu algo inesperado. Recarregue a página e tente de novo.'); }
+  if (!j.ok) {
+    if (/senha/i.test(j.erro || '')) pedirSenha(j.erro);
+    throw new Error(j.erro || 'erro no robô');
+  }
+  return j.r;
+}
+function hoje() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function msg(id, t, ok) { const el = $(id); el.textContent = t; el.className = 'msg ' + (ok === false ? 'erro' : ok ? 'ok' : ''); }
+
+/* abas */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('ativo', x === b));
+  document.querySelectorAll('.painel').forEach(p => p.classList.toggle('ativo', p.id === 'p-' + b.dataset.aba));
+  const T = { lista: ['Laudos gerados', 'Laudos enviados automaticamente a partir das notas do Bling. Filtre por dia, mês ou ano; veja, reenvie ou aprove os pendentes.'],
+    cadastro: ['Cadastro do robô', 'O robô usa o mesmo cadastro do gerador: cole aqui sempre que o cadastro mudar.'],
+    config: ['Configurações', 'Conexão com o Bling, e-mails e funcionamento do robô.'] }[b.dataset.aba];
+  $('titulo').textContent = T[0]; $('subtitulo').textContent = T[1];
+});
+
+/* estado */
+async function carregarEstado() {
+  try { ESTADO = await chamar('apiEstado'); } catch (e) { $('estado').innerHTML = '<span class="chip mal">' + esc(e.message) + '</span>'; return; }
+  const s = ESTADO, c = s.cfg, chips = [];
+  chips.push(s.bling ? '<span class="chip ok">✓ Bling conectado</span>' : '<span class="chip mal">✗ Bling não conectado</span>');
+  chips.push(c.ativo && s.gatilho ? '<span class="chip ok">✓ Robô ligado</span>' : '<span class="chip mal">Robô desligado</span>');
+  if (c.modoTeste) chips.push('<span class="chip av">Modo teste: e-mails só para ' + esc(c.emailAvisos) + '</span>');
+  chips.push(s.cadastro.total ? '<span class="chip ok">Cadastro: ' + s.cadastro.total + ' produtos</span>' : '<span class="chip mal">Sem cadastro — cole na aba Cadastro</span>');
+  if (s.ultima) chips.push('<span class="chip">Última verificação: ' + new Date(s.ultima.em).toLocaleString('pt-BR') + '</span>');
+  chips.push('<span class="chip">Conta: ' + esc(s.conta) + '</span>');
+  $('estado').innerHTML = chips.join('');
+  ['ativo','modoTeste'].forEach(k => $('c-' + k).checked = !!c[k]);
+  ['inicio','responsavel','emailAvisos','situacoes','assunto','corpo','clientId','clientSecret'].forEach(k => $('c-' + k).value = c[k] || '');
+  $('antiga').value = c.pastaAntiga || '';
+  $('redirect').textContent = s.redirect || '(implante como App da Web)';
+  $('cad-info').textContent = s.cadastro.total ? s.cadastro.total + ' produtos no robô, atualizado em ' + new Date(s.cadastro.em).toLocaleString('pt-BR') + '.' : 'O robô ainda não tem cadastro.';
+  $('arquivos').innerHTML = '<a href="' + esc(s.pasta) + '" target="_blank">Pasta dos laudos no Drive</a> · <a href="' + esc(s.planilha) + '" target="_blank">Planilha de registro</a> · versão ' + esc(s.versao);
+}
+
+/* lista */
+function intervalo() {
+  const h = hoje();
+  if (PERIODO === 'dia') return [h, h];
+  if (PERIODO === 'mes') return [h.slice(0,8) + '01', h];
+  if (PERIODO === 'ano') return [h.slice(0,5) + '01-01', h];
+  if (PERIODO === 'livre') return [$('de').value, $('ate').value];
+  return ['', ''];
+}
+async function carregarLista() {
+  const [de, ate] = intervalo();
+  $('de').value = de; $('ate').value = ate;
+  $('lista').innerHTML = '<div class="vazio">Carregando…</div>';
+  try { LINHAS = await chamar('apiLista', de, ate); } catch (e) { $('lista').innerHTML = '<div class="vazio">' + esc(e.message) + '</div>'; return; }
+  desenhar();
+}
+function classeSit(s) { return 's-' + String(s || '').split(/[\s(]/)[0]; }
+const PEND = ['AGUARDANDO APROVAÇÃO', 'SEM E-MAIL DO CLIENTE', 'ERRO'];
+function desenhar() {
+  const q = $('busca').value.trim().toLowerCase();
+  const so = $('soPend').checked;
+  const rows = LINHAS.filter(r => (!so || PEND.includes(r['Situação'])) &&
+    (!q || [r['NF (DANFE)'], r['Cliente'], r['Nº laudo'], r['E-mail']].join(' ').toLowerCase().includes(q)));
+  const pend = LINHAS.filter(r => PEND.includes(r['Situação'])).length;
+  $('resumo').innerHTML = rows.length + ' laudo(s)' + (pend ? ' · <b style="color:var(--warn)">' + pend + ' pendente(s)</b>' : '');
+  if (!rows.length) { $('lista').innerHTML = '<div class="vazio">Nenhum laudo neste período.</div>'; return; }
+  const grupos = {};
+  rows.forEach(r => { (grupos[r['Data ISO']] = grupos[r['Data ISO']] || []).push(r); });
+  $('lista').innerHTML = Object.keys(grupos).sort().reverse().map(d => {
+    const dt = d ? d.split('-').reverse().join('/') : 'sem data';
+    return '<div class="dia">' + dt + ' · ' + grupos[d].length + '</div><table><thead><tr>' +
+      '<th>Nº DANFE</th><th>Nº laudo</th><th>Cliente</th><th class="col-email">E-mail</th><th>Situação</th><th>Ações</th></tr></thead><tbody>' +
+      grupos[d].map(linhaHtml).join('') + '</tbody></table>';
+  }).join('');
+}
+function nfFmt(v) { const s = String(v || ''); return /^\d{1,5}$/.test(s) ? ('000000' + s).slice(-6) : s; }
+function linhaHtml(r) {
+  const s = /^TESTE/.test(r['Situação']) ? 'TESTE' : r['Situação'];
+  const pend = PEND.includes(s);
+  const ref = r['Nº laudo'] && r['Nº laudo'] !== '—' ? r['Nº laudo'] : r['ID da NF no Bling'];
+  const a = [];
+  if (r['Link do laudo']) a.push('<a class="b" href="' + esc(r['Link do laudo']) + '" target="_blank">Ver laudo</a>');
+  if (pend && r['Link do laudo']) a.push('<button class="b pri" data-ac="aprovar">Aprovar e enviar</button>');
+  if (!pend && r['Link do laudo'] && s !== 'IGNORADO') a.push('<button class="b" data-ac="reenviar">Reenviar</button>');
+  if (r['ID da NF no Bling']) a.push('<button class="b" data-ac="regerar">Gerar de novo</button>');
+  a.push('<button class="b" data-ac="email">E-mail</button>');
+  if (pend) a.push('<button class="b" data-ac="ignorar">Ignorar</button>');
+  return '<tr data-linha="' + r.linha + '" data-ref="' + esc(ref) + '" data-email="' + esc(r['E-mail']) + '" data-nf="' + esc(nfFmt(r['NF (DANFE)'])) + '">' +
+    '<td class="num"><b>' + esc(nfFmt(r['NF (DANFE)'])) + '</b></td>' +
+    '<td class="num">' + esc(r['Nº laudo']) + '</td>' +
+    '<td>' + esc(r['Cliente']) + (r['E-mail'] ? '<div class="obs so-estreito">' + esc(r['E-mail']) + '</div>' : '') + (r['Faltando laudo'] ? '<div class="falta">⚠ Sem laudo: ' + esc(r['Faltando laudo']) + '</div>' : '') +
+      (r['Observação'] ? '<div class="obs">' + esc(r['Observação']) + '</div>' : '') + '</td>' +
+    '<td class="col-email">' + esc(r['E-mail'] || '—') + (r['Enviado em'] ? '<div class="obs">enviado ' + esc(r['Enviado em']) + (Number(r['Reenvios']) ? ' · ' + r['Reenvios'] + ' reenvio(s)' : '') + '</div>' : '') + '</td>' +
+    '<td><span class="sit ' + classeSit(s) + '">' + esc(s) + '</span></td>' +
+    '<td><div class="acoes">' + a.join('') + '</div></td></tr>';
+}
+$('lista').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-ac]'); if (!b) return;
+  const tr = b.closest('tr'), ac = b.dataset.ac, nf = tr.dataset.nf;
+  let email = tr.dataset.email;
+  if (ac === 'email') {
+    email = prompt('E-mail do cliente da NF ' + nf + ' (vários: separe por vírgula):', email || '');
+    if (!email) return;
+  }
+  if (ac === 'aprovar' || ac === 'reenviar') {
+    email = prompt((ac === 'aprovar' ? 'Aprovar e enviar' : 'Reenviar') + ' o laudo da NF ' + nf + ' para:', email || '');
+    if (!email) return;
+  }
+  if (ac === 'regerar' && !confirm('Gerar de novo o laudo da NF ' + nf + ' com o cadastro atual do robô? (não envia; depois é só aprovar)')) return;
+  if (ac === 'ignorar' && !confirm('Marcar a NF ' + nf + ' como ignorada (não vai laudo)?')) return;
+  b.disabled = true; const t = b.textContent; b.textContent = '…';
+  try {
+    const r = await chamar('apiAcao', ac, Number(tr.dataset.linha), tr.dataset.ref, email);
+    toast(r.msg); await carregarLista();
+  } catch (e) { alert('Não deu certo: ' + e.message); b.disabled = false; b.textContent = t; }
+});
+document.querySelectorAll('#periodos button').forEach(b => b.onclick = () => {
+  PERIODO = b.dataset.p;
+  document.querySelectorAll('#periodos button').forEach(x => x.classList.toggle('on', x === b));
+  carregarLista();
+});
+$('aplicar').onclick = () => { PERIODO = 'livre'; document.querySelectorAll('#periodos button').forEach(x => x.classList.remove('on')); carregarLista(); };
+$('busca').oninput = desenhar; $('soPend').onchange = desenhar;
+$('verificar').onclick = async () => {
+  const b = $('verificar'); b.disabled = true; b.textContent = 'Verificando…';
+  try { const r = await chamar('apiVerificarAgora'); toast(r.msg); await carregarLista(); await carregarEstado(); }
+  catch (e) { alert(e.message); } finally { b.disabled = false; b.textContent = 'Verificar o Bling agora'; }
+};
+
+/* configurações */
+async function salvarCfg(idMsg) {
+  const novo = {};
+  ['ativo','modoTeste'].forEach(k => novo[k] = $('c-' + k).checked);
+  ['inicio','responsavel','emailAvisos','situacoes','assunto','corpo','clientId','clientSecret'].forEach(k => novo[k] = $('c-' + k).value);
+  if (novo.ativo && !novo.responsavel.trim()) { msg(idMsg, 'Preencha o responsável pelo laudo antes de ligar o robô.', false); return; }
+  try { await chamar('apiSalvarConfig', novo); msg(idMsg, '✓ Salvo.', true); carregarEstado(); }
+  catch (e) { msg(idMsg, e.message, false); }
+}
+$('salvar').onclick = () => salvarCfg('cfg-msg');
+$('salvar2').onclick = () => salvarCfg('bling-msg');
+$('conectar').onclick = async () => {
+  try {
+    const url = await chamar('apiUrlBling');
+    $('bling-msg').className = 'msg ok';
+    $('bling-msg').innerHTML = '<a href="' + esc(url) + '" target="_blank" style="font-weight:600">→ Clique aqui para abrir o Bling e autorizar o app</a>' +
+      '<br>Depois de autorizar, o Bling mostra “Bling conectado”. Volte aqui e recarregue a página.';
+  } catch (e) { msg('bling-msg', e.message, false); }
+};
+const NOMES_SIT = { 1:'pendente', 2:'cancelada', 3:'aguardando recibo', 4:'rejeitada', 5:'autorizada', 6:'emitida DANFE', 7:'registrada', 8:'aguardando protocolo', 9:'denegada', 10:'consulta situação', 11:'bloqueada' };
+$('diag').onclick = async () => {
+  msg('bling-msg', 'Consultando…');
+  try {
+    const l = await chamar('apiDiagnostico');
+    msg('bling-msg', l.length ? l.map(n => 'NF ' + n.numero + ' · ' + n.data + ' · ' + n.cliente + ' · situação ' + n.situacao + ' (' + (NOMES_SIT[n.situacao] || '?') + ')' +
+      (n.jaFeita ? ' · já tem laudo' : n.antesDoInicio ? ' · antes da data de início' : n.processa ? ' · → GERA LAUDO' : ' · não gera')).join('\n') : 'Nenhuma NF de saída nos últimos 10 dias.', true);
+  } catch (e) { msg('bling-msg', e.message, false); }
+};
+$('importar').onclick = async () => {
+  msg('imp-msg', 'Importando…');
+  try { const r = await chamar('apiImportarAntigos', $('antiga').value); msg('imp-msg', r.msg, true); carregarLista(); }
+  catch (e) { msg('imp-msg', e.message, false); }
+};
+
+/* cadastro */
+$('cad-salvar').onclick = async () => {
+  const t = $('cad-txt').value.trim();
+  if (!t) { msg('cad-msg', 'Cole o cadastro copiado do gerador.', false); return; }
+  msg('cad-msg', 'Salvando…');
+  try {
+    const r = await chamar('apiSalvarCadastro', t);
+    msg('cad-msg', '✓ ' + r.total + ' produtos salvos no robô.' + (r.semSku ? ' (' + r.semSku + ' sem SKU — esses nunca entram no laudo automático)' : ''), true);
+    $('cad-txt').value = ''; carregarEstado();
+  } catch (e) { msg('cad-msg', e.message, false); }
+};
+$('sim-btn').onclick = async () => {
+  msg('sim-msg', 'Buscando no Bling…');
+  try {
+    const r = await chamar('apiSimular', $('sim-nf').value);
+    msg('sim-msg', 'NF ' + r.nf + ' · ' + r.cliente + ' · ' + r.data + ' · situação ' + r.situacao + '\nE-mail: ' + (r.email || '(nenhum)') +
+      '\n\nItens da nota:\n• ' + r.itensNota.join('\n• ') +
+      '\n\nNo laudo:\n• ' + (r.pecas.join('\n• ') || '(nenhum)') +
+      (r.faltando.length ? '\n\n⚠ Sem laudo (o robô esperaria aprovação):\n• ' + r.faltando.join('\n• ') : '\n\n✓ Todos os itens têm laudo — o robô enviaria sozinho.'), true);
+  } catch (e) { msg('sim-msg', e.message, false); }
+};
+
+function pedirSenha(aviso) {
+  $('login').style.display = 'flex';
+  $('login-msg').textContent = aviso || '';
+  $('login-senha').value = '';
+  setTimeout(() => $('login-senha').focus(), 50);
+}
+async function entrar(v, lembrar, silencioso) {
+  SENHA = v;
+  $('login-btn').disabled = true;
+  if (!silencioso) $('login-msg').textContent = 'Conferindo…';
+  try {
+    await chamar('apiEstado');
+    guardarSenha(v, lembrar);
+    $('login').style.display = 'none';
+    carregarEstado();
+    carregarLista();
+  } catch (e) {
+    esquecerSenha();
+    pedirSenha(/senha/i.test(e.message) ? e.message : (silencioso ? '' : e.message));
+  } finally { $('login-btn').disabled = false; }
+}
+$('login-form').onsubmit = ev => { ev.preventDefault(); const v = $('login-senha').value.trim(); if (v) entrar(v, $('login-lembrar').checked); };
+$('sair').onclick = () => { esquecerSenha(); SENHA = ''; location.reload(); };
+if (SENHA) entrar(SENHA, !!(function(){ try { return localStorage.getItem(LS_SENHA); } catch (e) { return null; } })(), true);
+else pedirSenha('');
+</script>
+</body>
+</html>
